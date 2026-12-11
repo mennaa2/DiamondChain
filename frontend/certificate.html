@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DiamondChain | Certificate Verification</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <a class="logo" href="admin.html">DiamondChain</a>
+
+        <nav>
+            <a href="admin.html">Dashboard</a>
+            <a href="certificate.html" class="active">Certificates</a>
+        </nav>
+
+        <button id="connectWallet" class="wallet-btn">
+            Connect Wallet
+        </button>
+    </header>
+
+    <main class="container certificate-container">
+
+        <section class="page-heading certificate-heading">
+            <span class="subtitle">BLOCKCHAIN VERIFICATION</span>
+            <h1>Certificate Verification</h1>
+            <p>Check whether a diamond certificate is registered on the blockchain.</p>
+        </section>
+
+        <section class="panel">
+            <h2>Verify a Certificate</h2>
+
+            <form id="certificateForm">
+
+                <div class="form-group">
+                    <label for="certificateInput">
+                        Certificate ID
+                    </label>
+
+                    <input type="text"
+                           id="certificateInput"
+                           placeholder="DIA-001"
+                           required>
+                </div>
+
+                <button type="submit" class="primary-btn">
+                    Verify Certificate
+                </button>
+
+            </form>
+
+            <p id="statusMessage" role="status"></p>
+        </section>
+
+        <section id="certificateResult"
+                 class="panel"
+                 hidden>
+
+            <h2>Certificate Details</h2>
+
+            <div class="verification-badge">
+                Certificate Registered
+            </div>
+
+            <div class="details-list">
+
+                <div>
+                    <span>Diamond ID</span>
+                    <strong id="resultId"></strong>
+                </div>
+
+                <div>
+                    <span>Diamond Name</span>
+                    <strong id="resultName"></strong>
+                </div>
+
+                <div>
+                    <span>Carat</span>
+                    <strong id="resultCarat"></strong>
+                </div>
+
+                <div>
+                    <span>Color</span>
+                    <strong id="resultColor"></strong>
+                </div>
+
+                <div>
+                    <span>Clarity</span>
+                    <strong id="resultClarity"></strong>
+                </div>
+
+                <div>
+                    <span>Cut</span>
+                    <strong id="resultCut"></strong>
+                </div>
+
+                <div>
+                    <span>Certificate ID</span>
+                    <strong id="resultCertificate"></strong>
+                </div>
+
+                <div>
+                    <span>Price</span>
+                    <strong id="resultPrice"></strong>
+                </div>
+
+                <div>
+                    <span>Current Owner</span>
+                    <strong id="resultOwner"></strong>
+                </div>
+
+                <div>
+                    <span>Sale Status</span>
+                    <strong id="resultSale"></strong>
+                </div>
+
+                <div>
+                    <span>Registration Date</span>
+                    <strong id="resultDate"></strong>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        DiamondChain | Digital Certificate Verification
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
+    <script src="js/contract.js"></script>
+    <script src="js/certificate.js"></script>
+
+</body>
+</html>
