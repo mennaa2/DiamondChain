@@ -1,0 +1,259 @@
+// ============================================================
+// DIAMONDCHAIN - PERSON 2 MODULE
+// Trading & Payments
+//
+// This file is a CODE FRAGMENT, not a standalone contract.
+// It is merged into contracts/DiamondChain.sol by Person 1
+// (contract owner). It is kept as a .part file so that
+// Hardhat does not compile it on its own.
+// ============================================================
+
+
+// ------------------------------------------------------------
+// STATE VARIABLES (add inside the contract)
+// ------------------------------------------------------------
+
+bool private locked;
+
+
+// ------------------------------------------------------------
+// EVENTS (add inside the contract)
+// ------------------------------------------------------------
+
+event DiamondPurchased(
+    uint256 indexed diamondId,
+    address indexed seller,
+    address indexed buyer,
+    uint256 price
+);
+
+event DiamondListed(
+    uint256 indexed diamondId,
+    address indexed owner,
+    uint256 price
+);
+
+event DiamondPriceUpdated(
+    uint256 indexed diamondId,
+    uint256 oldPrice,
+    uint256 newPrice
+);
+
+event DiamondListingCancelled(
+    uint256 indexed diamondId,
+    address indexed owner
+);
+
+
+// ------------------------------------------------------------
+// MODIFIER (add inside the contract)
+// ------------------------------------------------------------
+
+modifier nonReentrant() {
+    require(!locked, "Reentrant call");
+
+    locked = true;
+    _;
+
+    locked = false;
+}
+
+
+// ------------------------------------------------------------
+// BUY DIAMOND
+// Pays the current owner and transfers ownership in one step.
+// State is updated BEFORE the external call (CEI pattern).
+// ------------------------------------------------------------
+
+function buyDiamond(uint256 _id)
+    public
+    payable
+    nonReentrant
+{
+    Diamond storage d = diamonds[_id];
+
+    require(
+        d.id != 0,
+        "Diamond not found"
+    );
+
+    require(
+        d.forSale,
+        "Diamond is not for sale"
+    );
+
+    require(
+        msg.sender != d.owner,
+        "Already the owner"
+    );
+
+    require(
+        msg.value == d.price,
+        "Incorrect payment"
+    );
+
+    address seller = d.owner;
+    uint256 payment = msg.value;
+
+    d.owner = msg.sender;
+    d.forSale = false;
+
+    (bool success, ) = payable(seller).call{
+        value: payment
+    }("");
+
+    require(
+        success,
+        "Payment failed"
+    );
+
+    emit DiamondPurchased(
+        _id,
+        seller,
+        msg.sender,
+        payment
+    );
+}
+
+
+// ------------------------------------------------------------
+// LIST DIAMOND FOR SALE (owner only)
+// The price argument is a whole ETH amount.
+// ------------------------------------------------------------
+
+function listDiamondForSale(
+    uint256 _id,
+    uint256 _priceInEth
+) public {
+    Diamond storage d = diamonds[_id];
+
+    require(
+        d.id != 0,
+        "Diamond not found"
+    );
+
+    require(
+        msg.sender == d.owner,
+        "Only owner can list diamond"
+    );
+
+    require(
+        _priceInEth > 0,
+        "Price must be greater than zero"
+    );
+
+    d.price = _priceInEth * 1 ether;
+    d.forSale = true;
+
+    emit DiamondListed(
+        _id,
+        msg.sender,
+        d.price
+    );
+}
+
+
+// ------------------------------------------------------------
+// UPDATE PRICE (owner only, listing must be active)
+// ------------------------------------------------------------
+
+function updateDiamondPrice(
+    uint256 _id,
+    uint256 _newPriceInEth
+) public {
+    Diamond storage d = diamonds[_id];
+
+    require(
+        d.id != 0,
+        "Diamond not found"
+    );
+
+    require(
+        msg.sender == d.owner,
+        "Only owner can update price"
+    );
+
+    require(
+        d.forSale,
+        "Diamond is not for sale"
+    );
+
+    require(
+        _newPriceInEth > 0,
+        "Price must be greater than zero"
+    );
+
+    uint256 oldPrice = d.price;
+
+    d.price = _newPriceInEth * 1 ether;
+
+    emit DiamondPriceUpdated(
+        _id,
+        oldPrice,
+        d.price
+    );
+}
+
+
+// ------------------------------------------------------------
+// CANCEL LISTING (owner only)
+// ------------------------------------------------------------
+
+function cancelListing(uint256 _id) public {
+    Diamond storage d = diamonds[_id];
+
+    require(
+        d.id != 0,
+        "Diamond not found"
+    );
+
+    require(
+        msg.sender == d.owner,
+        "Only owner can cancel listing"
+    );
+
+    require(
+        d.forSale,
+        "Diamond is not listed"
+    );
+
+    d.forSale = false;
+
+    emit DiamondListingCancelled(
+        _id,
+        msg.sender
+    );
+}
+
+
+// ------------------------------------------------------------
+// MARKETPLACE VIEW
+// Returns every diamond that is currently for sale.
+// ------------------------------------------------------------
+
+function getAvailableDiamonds()
+    public
+    view
+    returns (Diamond[] memory)
+{
+    uint256 count = 0;
+
+    for (uint256 i = 1; i <= diamondCount; i++) {
+        if (diamonds[i].forSale) {
+            count++;
+        }
+    }
+
+    Diamond[] memory available = new Diamond[](count);
+
+    uint256 index = 0;
+
+    for (uint256 i = 1; i <= diamondCount; i++) {
+        if (diamonds[i].forSale) {
+            available[index] = diamonds[i];
+            index++;
+        }
+    }
+
+    return available;
+}

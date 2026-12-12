@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DiamondChain | Marketplace</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <a class="logo" href="admin.html">DiamondChain</a>
+
+        <nav>
+            <a href="admin.html">Dashboard</a>
+            <a href="marketplace.html" class="active">Marketplace</a>
+            <a href="my-diamonds.html">My Diamonds</a>
+            <a href="certificate.html">Certificates</a>
+        </nav>
+
+        <button id="connectWallet" class="wallet-btn">
+            Connect Wallet
+        </button>
+    </header>
+
+    <main class="container">
+
+        <section class="hero">
+            <span class="subtitle">THE DIGITAL DIAMOND MARKETPLACE</span>
+            <h1>Timeless brilliance.<br>Transparent ownership.</h1>
+            <p>
+                Discover, trade and verify diamonds on the blockchain.
+                Every purchase is recorded on the chain and every
+                certificate can be verified by anyone.
+            </p>
+        </section>
+
+        <section class="stats four">
+
+            <div class="stat-card">
+                <p>Total Diamonds</p>
+                <h2 id="totalDiamonds">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>My Assets</p>
+                <h2 id="myAssets">—</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Listed for Sale</p>
+                <h2 id="listedDiamonds">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Purchases</p>
+                <h2 id="totalPurchases">0</h2>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h2>Diamond Collection</h2>
+                    <p class="description">
+                        Diamonds registered on the blockchain. Prices are
+                        paid directly to the current owner.
+                    </p>
+                </div>
+            </div>
+
+            <div class="market-toolbar">
+
+                <div class="toolbar-group">
+                    <button id="filterForSale" class="filter-btn active">
+                        For Sale
+                    </button>
+                    <button id="filterAll" class="filter-btn">
+                        All Diamonds
+                    </button>
+                </div>
+
+                <input type="search"
+                       id="searchInput"
+                       class="search-input"
+                       placeholder="Search by name, colour or certificate">
+
+            </div>
+
+            <p id="statusMessage" role="status">
+                Loading diamonds...
+            </p>
+
+            <p id="resultCount" class="result-count"></p>
+
+            <div id="diamondGrid" class="diamond-grid">
+                <p class="empty-panel">Loading diamonds...</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        DiamondChain | Secure Diamond Marketplace
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
+    <script src="js/contract.js"></script>
+    <script src="js/purchase.js"></script>
+    <script src="js/marketplace.js"></script>
+
+</body>
+</html>
